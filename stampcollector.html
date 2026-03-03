@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StampCollector — India's #1 Philately Community</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & RESET
+============================================================ */
+:root {
+  --ink:     #0d0d14;
+  --deep:    #111827;
+  --navy:    #1e3a5f;
+  --cobalt:  #1d4ed8;
+  --sky:     #3b82f6;
+  --gold:    #c8921a;
+  --amber:   #f59e0b;
+  --cream:   #fdf6ec;
+  --parchm:  #f3e9d2;
+  --rust:    #b45309;
+  --sage:    #0f766e;
+  --coral:   #e11d48;
+  --white:   #ffffff;
+  --muted:   #6b7280;
+  --border:  rgba(0,0,0,0.08);
+  --sh1:     0 4px 24px rgba(0,0,0,0.10);
+  --sh2:     0 16px 56px rgba(0,0,0,0.18);
+  --sh3:     0 32px 80px rgba(0,0,0,0.28);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#f0e8d8}
+::-webkit-scrollbar-thumb{background:var(--cobalt);border-radius:3px}
+::selection{background:var(--amber);color:var(--ink)}
+img,svg{display:block}
+
+/* ============================================================
+   ANIMATED BACKGROUND
+============================================================ */
+.bg-canvas{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background: linear-gradient(160deg, #0d1b2a 0%, #1e3a5f 35%, #0f2744 60%, #0a1628 100%);
+}
+.bg-canvas::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 900px 600px at 20% 20%, rgba(29,78,216,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 700px at 80% 80%, rgba(200,146,26,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 500px at 60% 10%, rgba(15,118,110,0.1) 0%, transparent 60%);
+}
+.bg-stars{position:absolute;inset:0}
+.star{
+  position:absolute;border-radius:50%;background:rgba(255,255,255,0.6);
+  animation:twinkle var(--dur,3s) ease-in-out infinite;
+  animation-delay:var(--del,0s);
+}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.8;transform:scale(1.4)}}
+.floating-stamp{
+  position:absolute;font-size:var(--fsz,28px);opacity:.06;
+  animation:floatDrift var(--fd,12s) ease-in-out infinite;
+  animation-delay:var(--del,0s);
+}
+@keyframes floatDrift{
+  0%,100%{transform:translate(0,0) rotate(var(--rot,0deg))}
+  33%{transform:translate(20px,-30px) rotate(calc(var(--rot,0deg)+8deg))}
+  66%{transform:translate(-15px,20px) rotate(calc(var(--rot,0deg)-5deg))}
+}
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  height:68px;
+  background:rgba(13,13,20,0.85);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  transition:all .3s;
+}
+.navbar.scrolled{
+  background:rgba(10,10,18,0.97);
+  box-shadow:0 4px 30px rgba(0,0,0,0.4);
+}
+.nav-brand{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;flex-shrink:0;
+}
+.brand-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 4px 12px rgba(245,158,11,0.4);
+  position:relative;overflow:hidden;
+}
+.brand-icon::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+}
+.brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;color:var(--white);
+  letter-spacing:.5px;
+}
+.brand-name span{color:var(--amber)}
+.nav-links{display:flex;align-items:center;gap:2px;list-style:none}
+.nav-links a{
+  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.7);
+  padding:8px 14px;border-radius:8px;text-decoration:none;
+  transition:all .2s;letter-spacing:.2px;
+}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-wallet-btn{
+  display:flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--sage),#0d9488);
+  color:#fff;padding:8px 16px;border-radius:20px;
+  font-size:13px;font-weight:700;border:none;cursor:pointer;
+  transition:all .2s;
+}
+.nav-wallet-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(15,118,110,.4)}
+.nav-icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:#fff;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;transition:all .2s;
+}
+.nav-icon-btn:hover{background:rgba(255,255,255,.12)}
+.nb{
+  position:absolute;top:0;right:0;
+  width:8px;height:8px;background:var(--coral);
+  border-radius:50%;border:2px solid var(--ink);
+}
+
+/* ============================================================
+   HERO
+============================================================ */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;display:flex;align-items:center;
+  padding:120px 60px 80px;
+  overflow:hidden;
+}
+.hero-content{max-width:600px;position:relative;z-index:2}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(245,158,11,.12);
+  border:1px solid rgba(245,158,11,.3);
+  border-radius:20px;padding:6px 16px;
+  margin-bottom:28px;
+  font-size:12px;font-weight:600;color:var(--amber);letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(48px,6.5vw,86px);
+  font-weight:700;color:#fff;line-height:1.05;
+  margin-bottom:20px;
+}
+.hero h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--amber),#fcd34d,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{
+  font-size:17px;color:rgba(255,255,255,.65);
+  line-height:1.75;max-width:480px;margin-bottom:36px;
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary-glow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 32px;border-radius:12px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:700;border:none;
+  cursor:pointer;text-decoration:none;
+  box-shadow:0 6px 24px rgba(29,78,216,.45);
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.btn-primary-glow::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-primary-glow:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(29,78,216,.55)}
+.btn-primary-glow:hover::after{opacity:1}
+.btn-outline-glow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 32px;border-radius:12px;
+  background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.25);
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  transition:all .25s;
+}
+.btn-outline-glow:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
+
+.hero-stamp-wall{
+  position:absolute;right:0;top:0;bottom:0;
+  width:45%;display:flex;align-items:center;justify-content:center;
+  perspective:1000px;
+}
+.stamp-wall-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  transform:rotateY(-12deg) rotateX(5deg);
+  transform-style:preserve-3d;
+}
+.sw-stamp{
+  background:var(--cream);border-radius:6px;
+  padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.35);
+  cursor:pointer;transition:transform .3s;
+  border:2px solid rgba(255,255,255,.1);
+  animation:swFloat var(--d,6s) ease-in-out infinite;
+  animation-delay:var(--del,0s);
+}
+.sw-stamp:hover{transform:translateZ(30px) scale(1.05)}
+@keyframes swFloat{
+  0%,100%{transform:translateY(0) translateZ(0)}
+  50%{transform:translateY(-8px) translateZ(5px)}
+}
+.sw-inner{
+  aspect-ratio:3/4;border-radius:3px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  font-size:28px;gap:4px;
+  position:relative;overflow:hidden;
+}
+.sw-inner::before{
+  content:'';position:absolute;inset:0;
+  border:5px dotted rgba(0,0,0,.1);border-radius:3px;
+}
+.sw-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:7px;text-align:center;color:rgba(0,0,0,.55);
+  font-weight:600;letter-spacing:.5px;padding:2px;
+}
+
+/* ============================================================
+   SEARCH BAR
+============================================================ */
+.search-wrap{
+  position:relative;z-index:10;
+  background:rgba(255,255,255,0.97);
+  padding:22px 60px;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 6px 30px rgba(0,0,0,.08);
+}
+.search-row{
+  display:flex;gap:8px;max-width:1100px;margin:0 auto;align-items:stretch;
+}
+.srch-sel{
+  padding:0 14px;height:50px;
+  border:2px solid #e5e7eb;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:500;
+  color:var(--ink);background:#fff;cursor:pointer;outline:none;
+  transition:border-color .2s;min-width:130px;
+}
+.srch-sel:focus{border-color:var(--cobalt)}
+.srch-inp-wrap{flex:1;position:relative}
+.srch-inp{
+  width:100%;height:50px;padding:0 56px 0 20px;
+  border:2px solid #e5e7eb;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:15px;outline:none;
+  transition:border-color .2s;
+}
+.srch-inp:focus{border-color:var(--cobalt)}
+.srch-cam{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border-radius:8px;
+  background:linear-gradient(135deg,var(--sage),#0d9488);
+  color:#fff;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;transition:all .2s;
+}
+.srch-cam:hover{transform:translateY(-50%) scale(1.08)}
+.srch-btn{
+  height:50px;padding:0 28px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;border:none;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:all .2s;
+  box-shadow:0 4px 16px rgba(29,78,216,.35);
+}
+.srch-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(29,78,216,.45)}
+
+/* ============================================================
+   FEATURES STRIP
+============================================================ */
+.feat-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:#fff;border-bottom:1px solid var(--border);
+}
+.feat-item{
+  padding:22px 26px;display:flex;align-items:center;gap:16px;
+  border-right:1px solid var(--border);
+  cursor:pointer;transition:all .25s;position:relative;
+  overflow:hidden;
+}
+.feat-item::before{
+  content:'';position:absolute;left:0;bottom:0;
+  width:0;height:3px;
+  background:linear-gradient(90deg,var(--cobalt),var(--sky));
+  transition:width .35s;
+}
+.feat-item:hover::before{width:100%}
+.feat-item:hover{background:#f8faff}
+.feat-item:last-child{border-right:none}
+.feat-ico{
+  width:50px;height:50px;border-radius:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.feat-txt h4{font-size:14.5px;font-weight:700;margin-bottom:3px;color:var(--ink)}
+.feat-txt p{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* ============================================================
+   GENERIC SECTION
+============================================================ */
+section{position:relative;z-index:1}
+.sec-hd{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:32px;
+}
+.sec-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(26px,3vw,38px);font-weight:700;color:var(--ink);
+}
+.sec-eyebrow{
+  display:block;font-family:'Outfit',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--cobalt);margin-bottom:6px;
+}
+.view-all-link{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:13.5px;font-weight:700;color:var(--cobalt);
+  text-decoration:none;transition:gap .2s;
+}
+.view-all-link:hover{gap:8px}
+
+/* ============================================================
+   STAMPS GRID
+============================================================ */
+.stamps-section{
+  padding:70px 60px;
+  background:linear-gradient(180deg,#fff 0%,var(--cream) 100%);
+}
+.stamps-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:20px;
+}
+.sp-card{
+  background:#fff;border-radius:18px;
+  box-shadow:var(--sh1);overflow:hidden;
+  cursor:pointer;transition:all .3s;
+  border:1px solid rgba(0,0,0,.05);
+}
+.sp-card:hover{transform:translateY(-7px);box-shadow:var(--sh2)}
+.sp-img{
+  padding:28px 24px;display:flex;align-items:center;justify-content:center;
+  min-height:165px;position:relative;overflow:hidden;
+}
+.sp-thumb{
+  width:98px;height:130px;border-radius:5px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:38px;gap:5px;
+  box-shadow:0 4px 18px rgba(0,0,0,.14);
+  border:2.5px solid rgba(0,0,0,.06);
+  position:relative;
+}
+.sp-thumb::before{
+  content:'';position:absolute;inset:3px;
+  border:3px dashed rgba(0,0,0,.07);border-radius:3px;
+}
+.sp-yr{
+  font-family:'Cormorant Garamond',serif;
+  font-size:9px;font-weight:600;color:rgba(0,0,0,.4);letter-spacing:1px;
+}
+.sp-badge{
+  position:absolute;top:12px;right:12px;
+  padding:3px 9px;border-radius:5px;
+  font-size:10px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;
+}
+.badge-rare{background:linear-gradient(135deg,var(--gold),var(--amber));color:#fff}
+.badge-new{background:linear-gradient(135deg,var(--sage),#0d9488);color:#fff}
+.badge-hot{background:linear-gradient(135deg,var(--coral),#f43f5e);color:#fff}
+.sp-body{padding:14px 16px 12px}
+.sp-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15.5px;font-weight:700;color:var(--ink);
+  margin-bottom:5px;line-height:1.3;
+}
+.sp-price{font-size:19px;font-weight:800;color:var(--cobalt)}
+.sp-price del{font-size:12px;color:var(--muted);font-weight:400;margin-left:5px}
+.sp-actions{display:flex;gap:8px;padding:0 16px 16px}
+.sp-add{
+  flex:1;padding:10px;border:none;border-radius:9px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.sp-add:hover{filter:brightness(1.12)}
+.sp-wish{
+  width:40px;height:40px;border-radius:9px;
+  background:var(--cream);border:none;font-size:17px;
+  cursor:pointer;transition:all .2s;
+}
+.sp-wish:hover{background:#fde8e8;transform:scale(1.1)}
+
+/* ============================================================
+   TWO-COL LAYOUT
+============================================================ */
+.two-col{display:grid;grid-template-columns:1fr 400px}
+
+/* ============================================================
+   AUCTION
+============================================================ */
+.auction-section{
+  padding:60px 50px 60px 60px;
+  background:linear-gradient(180deg,var(--cream) 0%,#fff 100%);
+}
+.auction-card{
+  display:flex;align-items:center;gap:16px;
+  background:#fff;border-radius:16px;
+  padding:18px;margin-bottom:14px;
+  border:1px solid var(--border);
+  box-shadow:var(--sh1);
+  cursor:pointer;transition:all .25s;
+}
+.auction-card:hover{transform:translateX(5px);box-shadow:var(--sh2)}
+.a-stamp{
+  width:68px;height:88px;flex-shrink:0;
+  background:var(--cream);border-radius:7px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:26px;border:2px dashed rgba(0,0,0,.1);gap:3px;
+}
+.a-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-weight:700;margin-bottom:4px;
+}
+.a-bid{font-size:21px;font-weight:800;color:var(--cobalt);margin-bottom:4px}
+.a-bid small{font-size:11.5px;color:var(--muted);font-weight:400}
+.a-timer{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(225,29,72,.08);color:var(--coral);
+  padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:700;
+}
+.live-dot{animation:pulse3 1s ease-in-out infinite;font-size:9px}
+@keyframes pulse3{0%,100%{opacity:1}50%{opacity:.3}}
+.bid-btn{
+  margin-left:auto;flex-shrink:0;
+  padding:10px 18px;
+  background:linear-gradient(135deg,var(--coral),#f43f5e);
+  color:#fff;border:none;border-radius:9px;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+}
+.bid-btn:hover{filter:brightness(1.1);transform:scale(1.03)}
+
+/* ============================================================
+   TRACKING
+============================================================ */
+.tracking-section{
+  padding:60px 60px 60px 40px;
+  background:linear-gradient(180deg,#f8faff 0%,var(--cream) 100%);
+}
+.track-card{
+  background:#fff;border-radius:16px;padding:24px;
+  box-shadow:var(--sh1);margin-bottom:18px;
+  border:1px solid var(--border);
+}
+.track-order-id{
+  font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:3px;font-weight:600;
+}
+.track-item-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:700;margin-bottom:20px;
+}
+.track-steps{position:relative;display:flex;flex-direction:column;gap:0}
+.track-steps::before{
+  content:'';position:absolute;left:14px;top:10px;bottom:10px;
+  width:2px;background:#e5e7eb;z-index:0;
+}
+.t-step{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:8px 0;position:relative;z-index:1;
+}
+.t-dot{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;background:#fff;border:2px solid #e5e7eb;
+}
+.t-dot.done{background:var(--sage);border-color:var(--sage);color:#fff}
+.t-dot.active{
+  background:var(--cobalt);border-color:var(--cobalt);color:#fff;
+  animation:tdPulse 1.6s ease-in-out infinite;
+}
+@keyframes tdPulse{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.4)}50%{box-shadow:0 0 0 8px rgba(29,78,216,0)}}
+.t-text h5{font-size:13.5px;font-weight:700;margin-bottom:2px}
+.t-text p{font-size:11.5px;color:var(--muted)}
+
+.track-input-card{
+  background:linear-gradient(135deg,var(--navy),#1a3a6b);
+  border-radius:16px;padding:22px;color:#fff;
+}
+.track-input-card label{
+  display:block;font-size:12px;font-weight:600;
+  color:rgba(255,255,255,.6);margin-bottom:8px;letter-spacing:1px;
+}
+.track-input-row{display:flex;gap:8px}
+.ti-input{
+  flex:1;padding:11px 14px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:9px;
+  background:rgba(255,255,255,.1);color:#fff;
+  font-family:'Outfit',sans-serif;font-size:14px;outline:none;
+}
+.ti-input::placeholder{color:rgba(255,255,255,.4)}
+.ti-input:focus{border-color:var(--amber)}
+.ti-btn{
+  padding:11px 18px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  color:var(--ink);border:none;border-radius:9px;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;cursor:pointer;
+  transition:all .2s;white-space:nowrap;
+}
+.ti-btn:hover{filter:brightness(1.1)}
+
+/* Track result */
+.track-result{
+  background:#fff;border-radius:16px;padding:20px;
+  margin-top:14px;display:none;
+  border:1px solid rgba(29,78,216,.1);
+  box-shadow:var(--sh1);
+  animation:slideUp .4s ease-out;
+}
+.track-result.show{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============================================================
+   UPDATES — daily news ticker
+============================================================ */
+.updates-section{
+  padding:70px 60px;
+  background:var(--cream);
+}
+.ticker-bar{
+  display:flex;align-items:center;gap:16px;
+  background:var(--navy);border-radius:12px;padding:12px 20px;
+  margin-bottom:32px;overflow:hidden;
+}
+.ticker-live{
+  background:var(--coral);color:#fff;
+  font-size:10.5px;font-weight:800;letter-spacing:1.5px;
+  padding:3px 10px;border-radius:4px;flex-shrink:0;
+  text-transform:uppercase;
+}
+.ticker-scroll{
+  overflow:hidden;flex:1;
+}
+.ticker-inner{
+  white-space:nowrap;font-size:13px;font-weight:600;color:var(--amber);
+  animation:ticker 30s linear infinite;
+  display:inline-block;
+}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.updates-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+}
+.upd-card{
+  background:#fff;border-radius:16px;overflow:hidden;
+  box-shadow:var(--sh1);cursor:pointer;transition:all .3s;
+}
+.upd-card:hover{transform:translateY(-5px);box-shadow:var(--sh2)}
+.upd-img{
+  height:130px;display:flex;align-items:center;
+  justify-content:center;font-size:50px;
+  position:relative;overflow:hidden;
+}
+.upd-body{padding:18px}
+.upd-tag{
+  display:inline-block;padding:2px 9px;border-radius:5px;
+  font-size:10.5px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;margin-bottom:8px;
+}
+.upd-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.4;
+}
+.upd-meta{font-size:11.5px;color:var(--muted)}
+
+/* AUDIO BLOG */
+.audio-blog{
+  background:linear-gradient(135deg,var(--navy),var(--sage));
+  border-radius:16px;padding:20px 24px;
+  display:flex;align-items:center;gap:18px;margin-top:20px;
+  cursor:pointer;transition:all .25s;
+}
+.audio-blog:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.ap-btn{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--amber);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;border:none;flex-shrink:0;
+  transition:all .2s;
+}
+.ap-btn:hover{transform:scale(1.1)}
+.audio-waveform{
+  flex:1;height:36px;overflow:hidden;display:flex;align-items:center;gap:2px;
+}
+.wave-bar{
+  flex:1;border-radius:2px;
+  background:rgba(255,255,255,.35);
+  animation:waveAnim var(--wd,.8s) ease-in-out infinite;
+  animation-delay:var(--wdl,0s);
+}
+@keyframes waveAnim{
+  0%,100%{height:4px}
+  50%{height:var(--wh,20px)}
+}
+.audio-info{min-width:0}
+.audio-title{color:#fff;font-weight:700;font-size:14.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-sub{color:rgba(255,255,255,.6);font-size:12px}
+.audio-progress-wrap{flex:0 0 90px;margin-left:auto}
+.audio-dur{color:rgba(255,255,255,.7);font-size:12px;margin-bottom:4px;text-align:right}
+.mini-progress{height:3px;background:rgba(255,255,255,.2);border-radius:2px}
+.mini-fill{width:30%;height:100%;background:var(--amber);border-radius:2px;animation:audioFill 5s linear infinite}
+@keyframes audioFill{0%{width:0%}100%{width:100%}}
+
+/* ============================================================
+   GAMES SECTION
+============================================================ */
+.games-section{
+  padding:80px 60px;
+  background:linear-gradient(160deg,var(--ink) 0%,var(--navy) 50%,#0a1f44 100%);
+  position:relative;overflow:hidden;
+}
+.games-section::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle 600px at 80% 60%,rgba(245,158,11,.08) 0%,transparent 70%),
+    radial-gradient(circle 400px at 10% 30%,rgba(29,78,216,.12) 0%,transparent 60%);
+}
+.games-sec-hd{
+  text-align:center;margin-bottom:52px;position:relative;z-index:1;
+}
+.games-sec-hd .sec-eyebrow{color:var(--amber)}
+.games-sec-hd h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(32px,4vw,52px);font-weight:700;color:#fff;margin-bottom:8px;
+}
+.games-sec-hd p{font-size:16px;color:rgba(255,255,255,.55);max-width:500px;margin:0 auto}
+
+.games-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:30px;
+  position:relative;z-index:1;
+}
+
+/* QUIZ GAME */
+.quiz-game-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:22px;padding:34px;color:#fff;
+}
+.quiz-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:6px;
+}
+.quiz-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  flex-shrink:0;
+}
+.quiz-title-txt{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;
+}
+.quiz-desc{font-size:13.5px;color:rgba(255,255,255,.55);margin-bottom:22px;line-height:1.5}
+.quiz-q-num{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--amber);margin-bottom:10px;
+}
+.quiz-question-text{
+  font-size:16px;font-weight:600;margin-bottom:18px;line-height:1.55;
+  color:rgba(255,255,255,.92);
+}
+.quiz-opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.quiz-opt-btn{
+  padding:12px 18px;border-radius:11px;
+  border:2px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.85);
+  font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:600;
+  cursor:pointer;text-align:left;transition:all .2s;
+}
+.quiz-opt-btn:hover:not(:disabled){
+  background:rgba(255,255,255,.1);border-color:var(--amber);color:#fff;
+}
+.quiz-opt-btn.correct{background:rgba(16,185,129,.2);border-color:#10b981;color:#6ee7b7}
+.quiz-opt-btn.wrong{background:rgba(239,68,68,.2);border-color:#ef4444;color:#fca5a5}
+.quiz-opt-btn:disabled{cursor:default}
+.quiz-result-msg{
+  padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600;
+  display:none;margin-bottom:12px;
+}
+.quiz-result-msg.show{display:block}
+.quiz-result-msg.ok{background:rgba(16,185,129,.15);color:#6ee7b7}
+.quiz-result-msg.fail{background:rgba(239,68,68,.15);color:#fca5a5}
+.quiz-next-btn{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  color:var(--ink);border:none;border-radius:11px;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+}
+.quiz-next-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+/* RUNNER GAME */
+.runner-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:22px;padding:34px;color:#fff;
+  display:flex;flex-direction:column;
+}
+.runner-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:6px;
+}
+.runner-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.runner-title-txt{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;
+}
+.runner-desc{font-size:13.5px;color:rgba(255,255,255,.55);margin-bottom:20px;line-height:1.5}
+.runner-canvas-wrap{
+  background:linear-gradient(180deg,#1a3a6b 0%,#0d2244 60%,#4a2c07 60%,#6b3f0a 100%);
+  border-radius:14px;overflow:hidden;position:relative;
+  height:180px;margin-bottom:16px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.1);
+}
+#runnerCanvas{width:100%;height:100%;display:block}
+.runner-overlay{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.5);
+  font-size:15px;color:#fff;gap:10px;
+  transition:opacity .3s;
+}
+.runner-overlay.hidden{opacity:0;pointer-events:none}
+.runner-start-btn{
+  padding:10px 28px;border-radius:20px;
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  color:var(--ink);border:none;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+}
+.runner-start-btn:hover{transform:scale(1.05)}
+.runner-score-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.runner-score{
+  font-size:28px;font-weight:800;color:var(--amber);
+}
+.runner-score small{font-size:13px;font-weight:400;color:rgba(255,255,255,.5)}
+.runner-hi{font-size:13px;color:rgba(255,255,255,.5);font-weight:600}
+.runner-jump-btn{
+  width:100%;padding:13px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;
+}
+.runner-jump-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.runner-jump-btn:active{transform:translateY(0)}
+
+/* Points sidebar */
+.points-side{
+  background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.04));
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:18px;padding:28px;color:#fff;margin-top:0;
+}
+.pts-big{
+  font-family:'Cormorant Garamond',serif;
+  font-size:70px;font-weight:700;color:var(--amber);line-height:1;
+  margin-bottom:2px;
+}
+.pts-lbl{color:rgba(255,255,255,.5);margin-bottom:20px;font-size:14px}
+.lvl-bar-wrap{margin-bottom:20px}
+.lvl-info{
+  display:flex;justify-content:space-between;
+  font-size:12px;color:rgba(255,255,255,.5);margin-bottom:6px;
+}
+.lvl-bar{background:rgba(255,255,255,.1);height:10px;border-radius:5px;overflow:hidden}
+.lvl-fill{
+  height:100%;background:linear-gradient(90deg,var(--amber),#fcd34d);
+  border-radius:5px;transition:width 1s ease;
+}
+.pts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.pts-stat{
+  background:rgba(255,255,255,.06);border-radius:10px;padding:12px;text-align:center;
+}
+.pts-stat-num{font-size:22px;font-weight:800;color:var(--amber)}
+.pts-stat-lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.lb-mini{background:rgba(255,255,255,.04);border-radius:11px;padding:14px}
+.lb-mini-hd{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--amber);margin-bottom:12px;
+}
+.lb-row{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{font-size:16px;width:22px;text-align:center}
+.lb-name{flex:1;font-size:13px;font-weight:500}
+.lb-pts{font-size:13px;color:var(--amber);font-weight:700}
+
+/* ============================================================
+   COMMUNITY
+============================================================ */
+.community-section{
+  padding:70px 60px;background:#fff;
+}
+.forum-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.forum-card{
+  background:var(--cream);border-radius:14px;
+  padding:20px;border:1px solid rgba(0,0,0,.05);
+  cursor:pointer;transition:all .25s;
+}
+.forum-card:hover{box-shadow:var(--sh2);transform:translateY(-3px)}
+.ftag{
+  display:inline-block;padding:3px 9px;border-radius:5px;
+  font-size:10.5px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;margin-bottom:9px;
+}
+.ftag-disc{background:rgba(29,78,216,.1);color:var(--cobalt)}
+.ftag-news{background:rgba(15,118,110,.1);color:var(--sage)}
+.ftag-sell{background:rgba(200,146,26,.15);color:var(--gold)}
+.ftag-rare{background:rgba(225,29,72,.1);color:var(--coral)}
+.forum-ttl{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:8px;line-height:1.4;
+}
+.forum-meta{font-size:12px;color:var(--muted);display:flex;gap:14px}
+
+/* ============================================================
+   PAYMENT MODAL (full page overlay)
+============================================================ */
+.modal-bg{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal-bg.open{display:flex}
+.modal-box{
+  background:#fff;border-radius:24px;
+  width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
+  padding:36px;
+  box-shadow:var(--sh3);
+  animation:modalPop .3s cubic-bezier(.175,.885,.32,1.275);
+  position:relative;
+}
+@keyframes modalPop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-close-btn{
+  position:absolute;top:16px;right:16px;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--cream);border:none;font-size:20px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.modal-close-btn:hover{background:var(--parchm);transform:rotate(90deg)}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:700;margin-bottom:6px;color:var(--ink);
+}
+.modal-sub{font-size:14px;color:var(--muted);margin-bottom:22px}
+.pay-tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.pay-tab{
+  flex:1;min-width:80px;padding:10px 6px;border-radius:10px;
+  border:2px solid #e5e7eb;background:#fff;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;text-align:center;
+}
+.pay-tab.active{border-color:var(--cobalt);background:rgba(29,78,216,.06);color:var(--cobalt)}
+.pay-inp{
+  width:100%;padding:13px 16px;
+  border:2px solid #e5e7eb;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:15px;
+  outline:none;transition:border-color .2s;margin-bottom:12px;display:block;
+}
+.pay-inp:focus{border-color:var(--cobalt)}
+.upi-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.upi-opt{
+  padding:11px 14px;border:2px solid #e5e7eb;border-radius:10px;
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+  font-size:13.5px;font-weight:600;transition:all .2s;background:#fff;
+}
+.upi-opt:hover{border-color:var(--cobalt);background:#f8faff}
+.upi-opt.selected{border-color:var(--cobalt);background:rgba(29,78,216,.06)}
+.upi-logo{font-size:20px}
+.security-badge{
+  background:var(--cream);border-radius:10px;
+  padding:12px 16px;font-size:12.5px;color:var(--muted);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.pay-now-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--sage),#0d9488);
+  color:#fff;border:none;border-radius:12px;
+  font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+}
+.pay-now-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,118,110,.35)}
+
+/* CAMERA MODAL */
+.cam-area{
+  background:linear-gradient(180deg,#0a1628,#1a3a6b);
+  border-radius:16px;aspect-ratio:4/3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:18px 0;position:relative;overflow:hidden;
+}
+.scan-box{
+  width:160px;height:160px;border:3px solid var(--amber);border-radius:14px;
+  position:relative;animation:scanGlow 2s ease-in-out infinite;
+}
+@keyframes scanGlow{
+  0%,100%{border-color:var(--amber);box-shadow:0 0 0 0 rgba(245,158,11,.3)}
+  50%{border-color:#fcd34d;box-shadow:0 0 0 12px rgba(245,158,11,0)}
+}
+.scan-laser{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
+  animation:laserSweep 1.8s ease-in-out infinite;
+}
+@keyframes laserSweep{0%{top:0}100%{top:100%}}
+.cam-text{font-size:13px;color:rgba(255,255,255,.6);margin-top:14px}
+.ai-id-result{
+  background:var(--cream);border-radius:12px;padding:16px;
+  margin-top:14px;display:none;
+  animation:slideUp .3s ease-out;
+}
+.ai-id-result.show{display:block}
+.ai-id-name{font-weight:800;margin-bottom:5px;font-size:15px;color:var(--ink)}
+.ai-id-detail{font-size:13px;color:var(--muted);line-height:1.6}
+.cam-btn-row{display:flex;gap:10px;margin-top:4px}
+.cam-capture-btn{
+  flex:1;padding:12px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.cam-capture-btn:hover{filter:brightness(1.1)}
+.cam-upload-btn{
+  padding:12px 18px;border:none;border-radius:10px;
+  background:var(--cream);color:var(--ink);
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+
+/* ============================================================
+   CHATBOT
+============================================================ */
+.chat-fab{
+  position:fixed;bottom:28px;right:28px;z-index:800;
+  width:60px;height:60px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--cobalt),var(--sky));
+  color:#fff;font-size:26px;cursor:pointer;
+  box-shadow:0 6px 24px rgba(29,78,216,.45);
+  transition:all .3s;display:flex;align-items:center;justify-content:center;
+}
+.chat-fab:hover{transform:scale(1.1);box-shadow:0 12px 36px rgba(29,78,216,.55)}
+.chat-fab .cb-bounce{animation:cbBounce 2s ease-in-out infinite}
+@keyframes cbBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+.chat-panel{
+  position:fixed;bottom:102px;right:28px;z-index:800;
+  width:356px;height:490px;
+  background:#fff;border-radius:22px;
+  box-shadow:var(--sh3);overflow:hidden;
+  display:none;flex-direction:column;
+  border:1px solid rgba(0,0,0,.06);
+}
+.chat-panel.open{display:flex;animation:chatSlide .3s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes chatSlide{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.chat-hd{
+  background:linear-gradient(135deg,var(--navy),var(--cobalt));
+  padding:15px 18px;display:flex;align-items:center;gap:12px;
+}
+.chat-av{
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.chat-hd-txt h4{font-size:14.5px;font-weight:700;color:#fff;margin-bottom:1px}
+.chat-hd-txt p{font-size:11.5px;color:rgba(255,255,255,.65)}
+.chat-online{
+  margin-left:auto;display:flex;align-items:center;gap:6px;
+  font-size:11px;color:rgba(255,255,255,.6);
+}
+.c-dot{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:tdPulse 1.5s ease-in-out infinite}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.c-msg{
+  max-width:78%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;
+}
+.c-msg.bot{background:var(--cream);color:var(--ink);border-radius:4px 16px 16px 16px;align-self:flex-start}
+.c-msg.user{background:linear-gradient(135deg,var(--cobalt),var(--sky));color:#fff;border-radius:16px 4px 16px 16px;align-self:flex-end}
+.chat-quick-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.cq-btn{
+  padding:5px 12px;border-radius:20px;
+  border:1.5px solid var(--cobalt);color:var(--cobalt);
+  background:#fff;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.cq-btn:hover{background:var(--cobalt);color:#fff}
+.chat-inp-row{padding:10px 14px;border-top:1px solid #e5e7eb;display:flex;gap:8px}
+.chat-inp{
+  flex:1;padding:9px 14px;
+  border:2px solid #e5e7eb;border-radius:20px;
+  font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color .2s;
+}
+.chat-inp:focus{border-color:var(--cobalt)}
+.chat-send{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--cobalt);color:#fff;border:none;
+  font-size:17px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.chat-send:hover{transform:scale(1.1)}
+
+/* ============================================================
+   TOAST
+============================================================ */
+.toast{
+  position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:13px 24px;border-radius:12px;
+  font-size:14px;font-weight:600;z-index:3000;
+  opacity:0;transition:all .35s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer{
+  background:var(--ink);color:rgba(255,255,255,.75);
+  padding:64px 60px 32px;position:relative;z-index:1;
+}
+.footer-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;
+}
+.footer-brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;font-weight:700;color:#fff;margin-bottom:10px;
+}
+.footer-brand-name span{color:var(--amber)}
+.footer-brand-desc{font-size:13px;line-height:1.75;margin-bottom:16px}
+.footer-contact-list{display:flex;flex-direction:column;gap:9px}
+.footer-contact-list a{
+  color:var(--amber);text-decoration:none;
+  font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;
+  transition:color .2s;
+}
+.footer-contact-list a:hover{color:#fcd34d}
+.ftr-hdg{
+  font-size:12px;font-weight:800;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--amber);margin-bottom:16px;
+}
+.ftr-links{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftr-links a{
+  color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:13.5px;transition:color .2s;
+}
+.ftr-links a:hover{color:#fff}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.08);
+  padding-top:22px;display:flex;
+  justify-content:space-between;align-items:center;
+  font-size:13px;color:rgba(255,255,255,.35);flex-wrap:wrap;gap:10px;
+}
+.india-pride{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.5)}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:1100px){
+  .two-col{grid-template-columns:1fr}
+  .games-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .navbar{padding:0 20px}
+  .nav-links{display:none}
+  .hero{padding:100px 20px 60px}
+  .hero-stamp-wall{display:none}
+  .search-wrap{padding:16px 20px}
+  .search-row{flex-wrap:wrap}
+  .feat-strip{grid-template-columns:1fr 1fr}
+  .stamps-section,.updates-section,.community-section{padding:50px 20px}
+  .games-section{padding:60px 20px}
+  .stamps-grid{grid-template-columns:repeat(2,1fr)}
+  .forum-grid{grid-template-columns:1fr}
+  .updates-grid{grid-template-columns:1fr}
+  footer{padding:40px 20px 24px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .auction-section,.tracking-section{padding:40px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED DARK BACKGROUND -->
+<div class="bg-canvas">
+  <div class="bg-stars" id="bgStars"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- =========================================================
+  NAVBAR
+========================================================= -->
+<nav class="navbar" id="navbar">
+  <a class="nav-brand" href="#">
+    <div class="brand-icon">📮</div>
+    <span class="brand-name">Stamp<span>Collector</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#stamps">Explore Stamps</a></li>
+    <li><a href="#auctions">Live Auctions</a></li>
+    <li><a href="#track-section">Track Order</a></li>
+    <li><a href="#games">Games</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#updates">Blog</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-wallet-btn" onclick="openPayment()">💳 ₹1,500</button>
+    <button class="nav-icon-btn" onclick="openCamera()" title="Identify Stamp">📷</button>
+    <button class="nav-icon-btn" title="Notifications" style="position:relative">
+      🔔<div class="nb"></div>
+    </button>
+    <button class="nav-icon-btn" title="My Account">👤</button>
+  </div>
+</nav>
+
+<!-- =========================================================
+  HERO
+========================================================= -->
+<section class="hero" style="position:relative;z-index:1">
+  <div class="hero-content">
+    <div class="hero-chip">🇮🇳 India's #1 Philately Community</div>
+    <h1>Collect, Connect &<br><em>Celebrate</em><br>Rare Stamps</h1>
+    <p>From small villages to big cities — every philatelist in India, united on one platform. Buy, sell, track, bid and learn.</p>
+    <div class="hero-btns">
+      <a href="#stamps" class="btn-primary-glow">🔍 Explore Stamps</a>
+      <a href="#community" class="btn-outline-glow">👥 Join Community</a>
+    </div>
+  </div>
+  <div class="hero-stamp-wall">
+    <div class="stamp-wall-grid" id="heroStampWall"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+  SEARCH
+========================================================= -->
+<div class="search-wrap">
+  <div class="search-row">
+    <select class="srch-sel">
+      <option>All Categories</option>
+      <option>Indian Stamps</option>
+      <option>World Stamps</option>
+      <option>Rare & Vintage</option>
+      <option>Commemorative</option>
+      <option>First Day Covers</option>
+    </select>
+    <select class="srch-sel">
+      <option>Country</option>
+      <option>India</option>
+      <option>USA</option>
+      <option>UK</option>
+      <option>Germany</option>
+      <option>France</option>
+      <option>China</option>
+    </select>
+    <select class="srch-sel">
+      <option>Year</option>
+      <option>Pre-1947</option>
+      <option>1947–1970</option>
+      <option>1970–1990</option>
+      <option>1990–2010</option>
+      <option>2010–Present</option>
+    </select>
+    <div class="srch-inp-wrap">
+      <input class="srch-inp" id="mainSearch" type="text" placeholder="Search by name, theme, country, year…">
+      <button class="srch-cam" onclick="openCamera()" title="Camera identify">📷</button>
+    </div>
+    <button class="srch-btn" onclick="showToast('🔍 Searching stamps...')">🔍 Search</button>
+  </div>
+</div>
+
+<!-- =========================================================
+  FEATURES STRIP
+========================================================= -->
+<div class="feat-strip" style="position:relative;z-index:1">
+  <div class="feat-item" onclick="scrollTo('#stamps')">
+    <div class="feat-ico" style="background:rgba(29,78,216,.1)">🌍</div>
+    <div class="feat-txt"><h4>Global Stamps</h4><p>190+ countries, 50,000+ listings</p></div>
+  </div>
+  <div class="feat-item" onclick="openPayment()">
+    <div class="feat-ico" style="background:rgba(15,118,110,.1)">💳</div>
+    <div class="feat-txt"><h4>Secure Wallet</h4><p>Balance ₹1,500 · UPI / Razorpay</p></div>
+  </div>
+  <div class="feat-item" onclick="document.getElementById('track-section').scrollIntoView({behavior:'smooth'})">
+    <div class="feat-ico" style="background:rgba(200,146,26,.1)">🚚</div>
+    <div class="feat-txt"><h4>Track Orders</h4><p>GPS via SpeedPost & Shiprocket</p></div>
+  </div>
+  <div class="feat-item" onclick="toggleChat()">
+    <div class="feat-ico" style="background:rgba(225,29,72,.1)">🤖</div>
+    <div class="feat-txt"><h4>24/7 AI Chatbot</h4><p>Instant help, always online</p></div>
+  </div>
+</div>
+
+<!-- =========================================================
+  FEATURED STAMPS
+========================================================= -->
+<section class="stamps-section" id="stamps" style="position:relative;z-index:1">
+  <div class="sec-hd">
+    <div class="sec-title">
+      <span class="sec-eyebrow">Browse & Buy</span>
+      Featured Stamps
+    </div>
+    <a href="#" class="view-all-link">View All →</a>
+  </div>
+  <div class="stamps-grid" id="stampsGrid"></div>
+</section>
+
+<!-- =========================================================
+  TWO-COL: AUCTIONS + TRACKING
+========================================================= -->
+<div class="two-col" style="position:relative;z-index:1">
+  <!-- AUCTIONS -->
+  <section class="auction-section" id="auctions">
+    <div class="sec-hd">
+      <div class="sec-title">
+        <span class="sec-eyebrow">Live Right Now</span>
+        Stamp Auctions
+      </div>
+      <a href="#" class="view-all-link">View All →</a>
+    </div>
+    <div id="auctionList"></div>
+  </section>
+
+  <!-- TRACKING -->
+  <section class="tracking-section" id="track-section">
+    <div class="sec-hd">
+      <div class="sec-title">
+        <span class="sec-eyebrow">Real-Time GPS</span>
+        Track Your Order
+      </div>
+    </div>
+
+    <div class="track-card">
+      <div class="track-order-id">ORDER #SC-2024-8821 · SpeedPost</div>
+      <div class="track-item-name">Mahatma Gandhi 1948 ×2</div>
+      <div class="track-steps">
+        <div class="t-step">
+          <div class="t-dot done">✓</div>
+          <div class="t-text"><h5>Order Confirmed</h5><p>Mar 1, 2024 · 10:30 AM</p></div>
+        </div>
+        <div class="t-step">
+          <div class="t-dot done">✓</div>
+          <div class="t-text"><h5>Packed & Dispatched</h5><p>Mar 2 · Delhi GPO</p></div>
+        </div>
+        <div class="t-step">
+          <div class="t-dot active">📍</div>
+          <div class="t-text"><h5>In Transit — Bhopal Hub</h5><p>Estimated arrival: Mar 4</p></div>
+        </div>
+        <div class="t-step">
+          <div class="t-dot" style="font-size:16px">🏠</div>
+          <div class="t-text"><h5>Out for Delivery</h5><p>Estimated: Tomorrow 10 AM</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="track-input-card">
+      <label>TRACK ANY ORDER</label>
+      <div class="track-input-row">
+        <input class="ti-input" id="trackInput" type="text" placeholder="Enter Order ID (e.g. SC-2024-XXXX)">
+        <button class="ti-btn" onclick="doTrack()">Track Now</button>
+      </div>
+      <div class="track-result" id="trackResult">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)">📦 Order SC-2024-5544 Found!</div>
+        <div class="track-steps" style="margin-top:10px">
+          <div class="t-step">
+            <div class="t-dot done">✓</div>
+            <div class="t-text"><h5>Ordered & Confirmed</h5><p>Feb 28 · 2:15 PM</p></div>
+          </div>
+          <div class="t-step">
+            <div class="t-dot active">📍</div>
+            <div class="t-text"><h5>Currently: Mumbai Sorting Office</h5><p>Expected delivery: Mar 5</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- =========================================================
+  DAILY UPDATES + AUDIO BLOG
+========================================================= -->
+<section class="updates-section" id="updates" style="position:relative;z-index:1">
+  <div class="ticker-bar">
+    <span class="ticker-live">LIVE</span>
+    <div class="ticker-scroll">
+      <span class="ticker-inner" id="tickerText"></span>
+    </div>
+  </div>
+
+  <div class="sec-hd">
+    <div class="sec-title">
+      <span class="sec-eyebrow">Latest from India Post & World</span>
+      Stamp News & Blogs
+    </div>
+    <a href="#" class="view-all-link">View All →</a>
+  </div>
+
+  <!-- AUDIO BLOG -->
+  <div class="audio-blog" id="audioBlogEl" onclick="toggleAudio()">
+    <button class="ap-btn" id="apBtn">▶</button>
+    <div class="audio-waveform" id="audioWaveform"></div>
+    <div class="audio-info">
+      <div class="audio-title">🎙 New Chandrayaan-3 Stamp — Full Audio Blog</div>
+      <div class="audio-sub" id="audioSubtxt">5:32 · 1,204 listens · Tap to play</div>
+    </div>
+    <div class="audio-progress-wrap">
+      <div class="audio-dur" id="audioDur">0:00 / 5:32</div>
+      <div class="mini-progress"><div class="mini-fill" id="miniFill" style="width:0%;animation:none"></div></div>
+    </div>
+  </div>
+
+  <div style="height:24px"></div>
+  <div class="updates-grid" id="updatesGrid"></div>
+</section>
+
+<!-- =========================================================
+  GAMES
+========================================================= -->
+<section class="games-section" id="games" style="position:relative;z-index:1">
+  <div class="games-sec-hd">
+    <div class="sec-eyebrow">PLAY & EARN POINTS</div>
+    <h2>Stamp Games & Challenges</h2>
+    <p>Two games for everyone — quiz for knowledge lovers, stamp runner for the young & adventurous!</p>
+  </div>
+
+  <div class="games-grid">
+    <!-- QUIZ -->
+    <div class="quiz-game-card">
+      <div class="quiz-header">
+        <div class="quiz-icon">🎯</div>
+        <div>
+          <div class="quiz-title-txt">Daily Stamp Quiz</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45)">For adults & collectors · Earn 50 pts/win</div>
+        </div>
+      </div>
+      <div class="quiz-desc">Test your philatelic knowledge! Answer correctly to earn points and unlock rare stamp discounts.</div>
+      <div class="quiz-q-num" id="quizQNum">QUESTION 1 OF 5</div>
+      <div class="quiz-question-text" id="quizQText">Loading question...</div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-result-msg" id="quizResultMsg"></div>
+      <button class="quiz-next-btn" id="quizNextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+
+    <!-- RUNNER GAME -->
+    <div class="runner-card">
+      <div class="runner-header">
+        <div class="runner-icon">🏃</div>
+        <div>
+          <div class="runner-title-txt">Stamp Runner</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45)">For kids & youngsters · Infinite runner</div>
+        </div>
+      </div>
+      <div class="runner-desc">Run through India collecting rare stamps! Jump over obstacles & earn coins. The faster you run, the more stamps you collect!</div>
+      <div class="runner-score-row">
+        <div class="runner-score"><span id="runnerScore">0</span> <small>pts</small></div>
+        <div class="runner-hi">🏆 Best: <span id="runnerBest">0</span></div>
+      </div>
+      <div class="runner-canvas-wrap">
+        <canvas id="runnerCanvas"></canvas>
+        <div class="runner-overlay" id="runnerOverlay">
+          <div style="font-size:32px">🏃‍♂️</div>
+          <div style="font-weight:700;font-size:16px">Stamp Runner!</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:4px">Collect stamps, avoid obstacles</div>
+          <button class="runner-start-btn" onclick="startRunner()">▶ Start Game</button>
+        </div>
+      </div>
+      <button class="runner-jump-btn" id="jumpBtn" onclick="jumpRunner()">⬆ JUMP (Space / Tap)</button>
+    </div>
+
+    <!-- POINTS + LEADERBOARD (spans full width or separate) -->
+    <div class="points-side" style="grid-column: span 2;">
+      <div style="display:grid;grid-template-columns:200px 1fr 1fr;gap:24px;align-items:start">
+        <div>
+          <div class="pts-big" id="totalPts">1,300</div>
+          <div class="pts-lbl">Total Points</div>
+          <div class="lvl-bar-wrap">
+            <div class="lvl-info"><span>Level 4 — Collector</span><span>1750 pts for Lvl 5</span></div>
+            <div class="lvl-bar"><div class="lvl-fill" id="lvlFill" style="width:74%"></div></div>
+          </div>
+          <div class="pts-grid">
+            <div class="pts-stat"><div class="pts-stat-num" id="quizWins">28</div><div class="pts-stat-lbl">Quiz Wins</div></div>
+            <div class="pts-stat"><div class="pts-stat-num">₹180</div><div class="pts-stat-lbl">Redeemed</div></div>
+            <div class="pts-stat"><div class="pts-stat-num" id="runnerBestPts">0</div><div class="pts-stat-lbl">Best Run</div></div>
+            <div class="pts-stat"><div class="pts-stat-num">47</div><div class="pts-stat-lbl">Stamps Owned</div></div>
+          </div>
+        </div>
+        <div class="lb-mini">
+          <div class="lb-mini-hd">🏆 Leaderboard — This Week</div>
+          <div class="lb-row"><div class="lb-rank">🥇</div><div class="lb-name">Ramesh K. · Jaipur</div><div class="lb-pts">4,200</div></div>
+          <div class="lb-row"><div class="lb-rank">🥈</div><div class="lb-name">Priya M. · Mumbai</div><div class="lb-pts">3,850</div></div>
+          <div class="lb-row"><div class="lb-rank">🥉</div><div class="lb-name">You</div><div class="lb-pts" id="myRankPts">1,300</div></div>
+          <div class="lb-row"><div class="lb-rank">4️⃣</div><div class="lb-name">Ahmed R. · Lucknow</div><div class="lb-pts">980</div></div>
+          <div class="lb-row"><div class="lb-rank">5️⃣</div><div class="lb-name">Sunita B. · Pune</div><div class="lb-pts">760</div></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:14px">HOW TO EARN</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center">
+              <span style="font-size:20px">🎯</span>
+              <div><div style="font-size:13px;font-weight:600">Daily Quiz</div><div style="font-size:11.5px;color:rgba(255,255,255,.4)">+50 pts per correct answer</div></div>
+            </div>
+            <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center">
+              <span style="font-size:20px">🏃</span>
+              <div><div style="font-size:13px;font-weight:600">Stamp Runner</div><div style="font-size:11.5px;color:rgba(255,255,255,.4)">+1 pt per stamp collected</div></div>
+            </div>
+            <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center">
+              <span style="font-size:20px">🛒</span>
+              <div><div style="font-size:13px;font-weight:600">Purchase Stamps</div><div style="font-size:11.5px;color:rgba(255,255,255,.4)">+100 pts per order</div></div>
+            </div>
+            <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center">
+              <span style="font-size:20px">👥</span>
+              <div><div style="font-size:13px;font-weight:600">Refer a Friend</div><div style="font-size:11.5px;color:rgba(255,255,255,.4)">+200 pts per referral</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+  COMMUNITY
+========================================================= -->
+<section class="community-section" id="community" style="position:relative;z-index:1">
+  <div class="sec-hd">
+    <div class="sec-title">
+      <span class="sec-eyebrow">Connect Across India</span>
+      Philatelist Community
+    </div>
+    <a href="#" class="view-all-link">View All →</a>
+  </div>
+  <div class="forum-grid">
+    <div class="forum-card">
+      <span class="ftag ftag-disc">Discussion</span>
+      <div class="forum-ttl">Best way to preserve 1947 British India stamps — dry or humidity storage?</div>
+      <div class="forum-meta"><span>👤 Ramesh K.</span><span>💬 24 replies</span><span>❤️ 47 likes</span></div>
+    </div>
+    <div class="forum-card">
+      <span class="ftag ftag-news">News</span>
+      <div class="forum-ttl">India Post announces Chandrayaan-3 commemorative series — collector's edition available!</div>
+      <div class="forum-meta"><span>👤 Admin</span><span>💬 58 replies</span><span>❤️ 132 likes</span></div>
+    </div>
+    <div class="forum-card">
+      <span class="ftag ftag-sell">For Sale</span>
+      <div class="forum-ttl">Selling complete 1948 Gandhi mint condition series — very rare, OG gum intact</div>
+      <div class="forum-meta"><span>👤 Vikram S.</span><span>💬 11 replies</span><span>💰 ₹8,500</span></div>
+    </div>
+    <div class="forum-card">
+      <span class="ftag ftag-rare">Rare Find</span>
+      <div class="forum-ttl">Found 1854 East India 4 Anna Blue — how to authenticate and value?</div>
+      <div class="forum-meta"><span>👤 Anjali M.</span><span>💬 36 replies</span><span>❤️ 89 likes</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+  PAYMENT MODAL
+========================================================= -->
+<div class="modal-bg" id="payModal" onclick="if(event.target===this)closePayment()">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closePayment()">×</button>
+    <div class="modal-title">💳 Secure Payment</div>
+    <div class="modal-sub">Wallet: <strong>₹1,500</strong> · Order Total: <strong>₹950</strong> · You save ₹250</div>
+    <div class="pay-tabs">
+      <button class="pay-tab active" onclick="setPayTab(this,'upi')">📱 UPI</button>
+      <button class="pay-tab" onclick="setPayTab(this,'card')">💳 Card</button>
+      <button class="pay-tab" onclick="setPayTab(this,'net')">🏦 Net Banking</button>
+      <button class="pay-tab" onclick="setPayTab(this,'wallet')">👛 Wallet</button>
+    </div>
+    <div id="payContent">
+      <!-- UPI -->
+      <div id="payPane-upi">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--muted);letter-spacing:1px">SELECT UPI APP</div>
+        <div class="upi-list">
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🟢</span>Google Pay</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🔵</span>PhonePe</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🟣</span>Paytm</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🔴</span>BHIM UPI</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🟠</span>Amazon Pay</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🔵</span>Airtel Pay</div>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px">OR ENTER UPI ID</div>
+        <input class="pay-inp" type="text" placeholder="yourname@upi / @okaxis / @ybl">
+      </div>
+      <!-- CARD -->
+      <div id="payPane-card" style="display:none">
+        <input class="pay-inp" type="text" placeholder="Card Number (16 digits)" maxlength="19">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <input class="pay-inp" type="text" placeholder="MM/YY">
+          <input class="pay-inp" type="text" placeholder="CVV" maxlength="3">
+        </div>
+        <input class="pay-inp" type="text" placeholder="Cardholder Name">
+      </div>
+      <!-- NET BANKING -->
+      <div id="payPane-net" style="display:none">
+        <div class="upi-list">
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>SBI</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>HDFC</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>ICICI</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>Axis Bank</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>Kotak</div>
+          <div class="upi-opt" onclick="selectUpi(this)"><span class="upi-logo">🏦</span>PNB</div>
+        </div>
+      </div>
+      <!-- WALLET -->
+      <div id="payPane-wallet" style="display:none">
+        <div style="background:linear-gradient(135deg,var(--sage),#0d9488);border-radius:14px;padding:20px;color:#fff;margin-bottom:12px">
+          <div style="font-size:13px;opacity:.7;margin-bottom:4px">StampCollector Wallet</div>
+          <div style="font-size:36px;font-weight:800">₹1,500</div>
+          <div style="font-size:13px;opacity:.7;margin-top:4px">Available Balance</div>
+        </div>
+        <div style="font-size:14px;color:var(--muted)">₹950 will be deducted from your wallet. Remaining: <strong>₹550</strong></div>
+      </div>
+    </div>
+    <div class="security-badge">🔒 Secured by Razorpay · 256-bit SSL Encryption · PCI DSS Compliant</div>
+    <button class="pay-now-btn" onclick="processPayment()">✅ Pay ₹950 Securely</button>
+  </div>
+</div>
+
+<!-- =========================================================
+  CAMERA MODAL
+========================================================= -->
+<div class="modal-bg" id="camModal" onclick="if(event.target===this)closeCamera()">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeCamera()">×</button>
+    <div class="modal-title">📷 AI Stamp Identifier</div>
+    <div class="modal-sub">Point your camera at any stamp — our AI identifies it instantly with full details.</div>
+    <div class="cam-area">
+      <div class="scan-box"><div class="scan-laser"></div></div>
+      <div class="cam-text">Scanning for stamp…</div>
+    </div>
+    <div class="cam-btn-row">
+      <button class="cam-capture-btn" onclick="simulateScan()">📸 Capture & Identify</button>
+      <button class="cam-upload-btn" onclick="showToast('📁 Upload from gallery')">📁 Upload Photo</button>
+    </div>
+    <div class="ai-id-result" id="aiIdResult">
+      <div class="ai-id-name">🔍 Identified: Mahatma Gandhi — ₹10 Stamp (1948, India)</div>
+      <div class="ai-id-detail">
+        Country: India · Year: 1948 · Face value: ₹10 · Colour: Green<br>
+        This was the first commemorative stamp of independent India. In mint condition it values at ₹600–₹950. QR verification available for authenticity.<br>
+        <strong style="color:var(--cobalt)">Confidence: 97.3% match</strong>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button onclick="showToast('🛒 Added to cart!');closeCamera()" style="flex:1;padding:9px;background:linear-gradient(135deg,var(--cobalt),var(--sky));color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px">Add to Cart ₹950</button>
+        <button onclick="showToast('🔖 Saved to wishlist!')" style="padding:9px 14px;background:var(--cream);border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px">♡ Wishlist</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+  CHATBOT
+========================================================= -->
+<button class="chat-fab" onclick="toggleChat()"><span class="cb-bounce">🤖</span></button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-hd">
+    <div class="chat-av">🤖</div>
+    <div class="chat-hd-txt">
+      <h4>StampBot Assistant</h4>
+      <p>Powered by AI · Philately Expert</p>
+    </div>
+    <div class="chat-online"><div class="c-dot"></div>Online</div>
+    <button onclick="toggleChat()" style="margin-left:8px;background:none;border:none;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer">×</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="c-msg bot">Namaste! 🙏 I'm StampBot, your 24/7 philately assistant. How can I help?</div>
+    <div class="c-msg bot">Ask me about stamps, orders, auctions, payments — anything!</div>
+  </div>
+  <div class="chat-quick-row">
+    <button class="cq-btn" onclick="sendQ('Track my order')">📦 Track Order</button>
+    <button class="cq-btn" onclick="sendQ('Show rare stamps')">🏷️ Rare Stamps</button>
+    <button class="cq-btn" onclick="sendQ('How to bid?')">🔨 Bidding</button>
+    <button class="cq-btn" onclick="sendQ('Contact support')">📞 Support</button>
+  </div>
+  <div class="chat-inp-row">
+    <input class="chat-inp" id="chatInp" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- =========================================================
+  FOOTER
+========================================================= -->
+<footer id="footer" style="position:relative;z-index:1">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">📮 Stamp<span>Collector</span></div>
+      <div class="footer-brand-desc">India's National Web Community of Philatelists — connecting collectors from every corner of the country. Buy, sell, track, learn and celebrate the art of stamp collecting.</div>
+      <div class="footer-contact-list">
+        <a href="tel:8602826567">📞 +91 86028 26567</a>
+        <a href="mailto:support@stampcollector.in">✉️ support@stampcollector.in</a>
+        <a href="#">📍 India Post HQ, New Delhi — 110001</a>
+      </div>
+    </div>
+    <div>
+      <div class="ftr-hdg">Explore</div>
+      <ul class="ftr-links">
+        <li><a href="#stamps">Featured Stamps</a></li>
+        <li><a href="#auctions">Live Auctions</a></li>
+        <li><a href="#updates">Stamp Blog</a></li>
+        <li><a href="#">New Releases</a></li>
+        <li><a href="#">Rare & Vintage</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ftr-hdg">Community</div>
+      <ul class="ftr-links">
+        <li><a href="#community">Forum</a></li>
+        <li><a href="#games">Games & Quizzes</a></li>
+        <li><a href="#games">Stamp Runner</a></li>
+        <li><a href="#games">Leaderboard</a></li>
+        <li><a href="#">Events & Meets</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ftr-hdg">Services</div>
+      <ul class="ftr-links">
+        <li><a href="#track-section">Track Order</a></li>
+        <li><a href="#" onclick="openPayment()">Wallet & Payments</a></li>
+        <li><a href="#" onclick="openCamera()">Stamp Identifier AI</a></li>
+        <li><a href="#">Logistics — Shiprocket</a></li>
+        <li><a href="#">Authentication & QR</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2024 StampCollector · India's National Philately Platform</div>
+    <div class="india-pride">🇮🇳 Made with ❤️ in India</div>
+  </div>
+</footer>
+
+<!-- =========================================================
+  JAVASCRIPT
+========================================================= -->
+<script>
+/* ── STARS BACKGROUND ───────────────────────── */
+(function(){
+  const c = document.getElementById('bgStars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2.5+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--del:${Math.random()*4}s`;
+    c.appendChild(s);
+  }
+  const stamps=['📮','✉️','📬','🗺️','🏛️','🌍','🚀','📜','👑','🦁','🌸'];
+  const bg=document.querySelector('.bg-canvas');
+  for(let i=0;i<14;i++){
+    const f=document.createElement('div');
+    f.className='floating-stamp';
+    f.textContent=stamps[i%stamps.length];
+    const sz=24+Math.random()*32;
+    f.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--fsz:${sz}px;--fd:${10+Math.random()*8}s;--del:${Math.random()*6}s;--rot:${(Math.random()-.5)*40}deg`;
+    bg.appendChild(f);
+  }
+})();
+
+/* ── NAVBAR SCROLL ──────────────────────────── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+/* ── STAMP DATA ─────────────────────────────── */
+const STAMPS=[
+  {e:'👤',bg:'#fef3c7',name:'Mahatma Gandhi 1948',price:'₹950',orig:'₹1,200',yr:'1948',badge:'RARE',bc:'badge-rare'},
+  {e:'🚀',bg:'#dbeafe',name:'Apollo 11 Moon Landing',price:'₹800',orig:'',yr:'1969',badge:'',bc:''},
+  {e:'🏛️',bg:'#fee2e2',name:'British India 1947',price:'₹1,200',orig:'₹1,500',yr:'1947',badge:'RARE',bc:'badge-rare'},
+  {e:'✉️',bg:'#f0fdf4',name:'Penny Black 1840 UK',price:'₹2,500',orig:'',yr:'1840',badge:'RARE',bc:'badge-rare'},
+  {e:'🌙',bg:'#ede9fe',name:'Chandrayaan-3 2023',price:'₹250',orig:'',yr:'2023',badge:'NEW',bc:'badge-new'},
+  {e:'🎭',bg:'#fdf4ff',name:'Indian Festivals Series',price:'₹180',orig:'₹220',yr:'2022',badge:'NEW',bc:'badge-new'},
+  {e:'🦁',bg:'#ecfdf5',name:'Wildlife of India 1963',price:'₹650',orig:'',yr:'1963',badge:'HOT',bc:'badge-hot'},
+  {e:'🏔️',bg:'#f0f9ff',name:'Himalayas Panorama',price:'₹420',orig:'₹500',yr:'2000',badge:'',bc:''},
+];
+
+function buildStamps(){
+  const g=document.getElementById('stampsGrid');
+  STAMPS.forEach(s=>{
+    g.innerHTML+=`<div class="sp-card">
+      <div class="sp-img" style="background:${s.bg}">
+        <div class="sp-thumb"><span>${s.e}</span><span class="sp-yr">${s.yr}</span></div>
+        ${s.badge?`<div class="sp-badge ${s.bc}">${s.badge}</div>`:''}
+      </div>
+      <div class="sp-body">
+        <div class="sp-name">${s.name}</div>
+        <div class="sp-price">${s.price}${s.orig?`<del>${s.orig}</del>`:''}</div>
+      </div>
+      <div class="sp-actions">
+        <button class="sp-add" onclick="addCart('${s.name}')">🛒 Add to Cart</button>
+        <button class="sp-wish" onclick="showToast('♡ Added to Wishlist!')">♡</button>
+      </div>
+    </div>`;
+  });
+}
+
+/* ── AUCTION DATA ───────────────────────────── */
+const AUCTIONS=[
+  {e:'✈️',name:'Rare Inverted Jenny',bid:'₹3,000',time:399,yr:'1918'},
+  {e:'🎈',name:'Vintage Zeppelin Stamp',bid:'₹4,500',time:730,yr:'1936'},
+  {e:'👑',name:'King George V 1910',bid:'₹7,200',time:9000,yr:'1910'},
+];
+let aTimers={};
+
+function buildAuctions(){
+  const l=document.getElementById('auctionList');
+  AUCTIONS.forEach((a,i)=>{
+    l.innerHTML+=`<div class="auction-card">
+      <div class="a-stamp"><span>${a.e}</span><span style="font-size:8px;font-family:'Cormorant Garamond',serif;color:#888">${a.yr}</span></div>
+      <div style="flex:1">
+        <div class="a-name">${a.name}</div>
+        <div class="a-bid">${a.bid} <small>Current bid</small></div>
+        <div class="a-timer"><span class="live-dot">●</span> ⏱ <span id="at${i}">${fmtTime(a.time)}</span> Left</div>
+      </div>
+      <button class="bid-btn" onclick="doBid(${i},'${a.name}')">BID NOW</button>
+    </div>`;
+    aTimers[i]=a.time;
+  });
+  setInterval(()=>{
+    AUCTIONS.forEach((_,i)=>{
+      if(aTimers[i]>0){
+        aTimers[i]--;
+        const el=document.getElementById('at'+i);
+        if(el)el.textContent=fmtTime(aTimers[i]);
+      }
+    });
+  },1000);
+}
+
+function fmtTime(s){
+  if(s>=3600){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return `${h}h ${m}m`}
+  const m=Math.floor(s/60),sec=s%60;
+  return `${m}m ${String(sec).padStart(2,'0')}s`;
+}
+
+function doBid(i,name){
+  const newBid='₹'+(parseInt(AUCTIONS[i].bid.replace(/[₹,]/g,''))+100).toLocaleString('en-IN');
+  AUCTIONS[i].bid=newBid;
+  showToast(`🔨 Bid placed on ${name}! +50 pts`);
+  buildAuctions_update(i,newBid);
+  addPts(50);
+}
+
+function buildAuctions_update(i,nb){
+  document.querySelectorAll('.a-bid')[i].innerHTML=nb+' <small>Current bid</small>';
+}
+
+/* ── UPDATES ────────────────────────────────── */
+const TICKER='🆕 New: Chandrayaan-3 stamp series — ₹25 | 📣 India Post Diwali 2024 special release | 🏅 Rare 1854 East India 4 Anna sold ₹2,40,000 | 📅 National Philatelist Meet, Mumbai Mar 15 | 🌍 India joins Universal Postal Union's digital archive | 🆕 New: Chandrayaan-3 stamp series — ₹25 | 📣 India Post Diwali 2024 special release | 🏅 Rare 1854 East India 4 Anna sold ₹2,40,000';
+
+const UPDATES=[
+  {e:'🚀',bg:'linear-gradient(135deg,#1e3a5f,#1d4ed8)',tag:'New Release',tc:'rgba(29,78,216,.1)',tcc:'#1d4ed8',title:"Chandrayaan-3 Commemorative Stamp — Available Now!",date:'March 1, 2024'},
+  {e:'📜',bg:'linear-gradient(135deg,#78350f,#b45309)',tag:'History',tc:'rgba(180,83,9,.1)',tcc:'#b45309',title:"Story Behind India's First Independence Stamp 1947",date:'Feb 28, 2024'},
+  {e:'💎',bg:'linear-gradient(135deg,#0f766e,#0d9488)',tag:'Auction',tc:'rgba(15,118,110,.1)',tcc:'#0f766e',title:'Rare 1854 East India 4 Anna Blue — Record ₹2.4L',date:'Feb 25, 2024'},
+];
+
+function buildUpdates(){
+  document.getElementById('tickerText').textContent=TICKER+'   '+TICKER;
+  const g=document.getElementById('updatesGrid');
+  UPDATES.forEach(u=>{
+    g.innerHTML+=`<div class="upd-card">
+      <div class="upd-img" style="background:${u.bg}"><span>${u.e}</span></div>
+      <div class="upd-body">
+        <span class="upd-tag" style="background:${u.tc};color:${u.tcc}">${u.tag}</span>
+        <div class="upd-title">${u.title}</div>
+        <div class="upd-meta">📅 ${u.date}</div>
+      </div>
+    </div>`;
+  });
+  // Build waveform
+  const wf=document.getElementById('audioWaveform');
+  const heights=[8,14,20,26,32,28,22,16,10,24,30,26,18,12,8,20,28,22,14,10,16,24,32,28,18];
+  heights.forEach((h,i)=>{
+    const b=document.createElement('div');
+    b.className='wave-bar';
+    b.style.cssText=`--wd:${.4+Math.random()*.6}s;--wdl:${i*.04}s;--wh:${h}px`;
+    wf.appendChild(b);
+  });
+}
+
+/* ── AUDIO BLOG ─────────────────────────────── */
+let audioPlaying=false, audioInterval=null, audioSecs=0, audioTotal=332;
+function toggleAudio(){
+  audioPlaying=!audioPlaying;
+  document.getElementById('apBtn').textContent=audioPlaying?'⏸':'▶';
+  document.getElementById('audioSubtxt').textContent=audioPlaying?'▶ Now Playing…':'Paused · Tap to resume';
+  const fill=document.getElementById('miniFill');
+  if(audioPlaying){
+    fill.style.animation='none';
+    audioInterval=setInterval(()=>{
+      audioSecs=Math.min(audioSecs+1,audioTotal);
+      const pct=audioSecs/audioTotal*100;
+      fill.style.width=pct+'%';
+      const m=Math.floor(audioSecs/60),s=audioSecs%60;
+      const tm=Math.floor(audioTotal/60),ts=audioTotal%60;
+      document.getElementById('audioDur').textContent=`${m}:${String(s).padStart(2,'0')} / ${tm}:${String(ts).padStart(2,'0')}`;
+      if(audioSecs>=audioTotal){clearInterval(audioInterval);audioPlaying=false;document.getElementById('apBtn').textContent='▶'}
+    },1000);
+  } else {
+    clearInterval(audioInterval);
+  }
+}
+
+/* ── HERO STAMP WALL ────────────────────────── */
+const WALL_STAMPS=[
+  {e:'👤',bg:'#fef3c7',lbl:'Gandhi'},
+  {e:'🚀',bg:'#dbeafe',lbl:'Apollo'},
+  {e:'🏛️',bg:'#fee2e2',lbl:'India 47'},
+  {e:'✉️',bg:'#f0fdf4',lbl:'Penny Black'},
+  {e:'🌙',bg:'#ede9fe',lbl:'Chandrayaan'},
+  {e:'🎭',bg:'#fdf4ff',lbl:'Festivals'},
+  {e:'🦁',bg:'#ecfdf5',lbl:'Wildlife'},
+  {e:'🏔️',bg:'#f0f9ff',lbl:'Himalayas'},
+  {e:'🌸',bg:'#fff1f2',lbl:'Flora'},
+  {e:'🏺',bg:'#fefce8',lbl:'Heritage'},
+  {e:'🌊',bg:'#eff6ff',lbl:'Oceans'},
+  {e:'🦚',bg:'#f0fdf4',lbl:'Peacock'},
+];
+function buildHeroWall(){
+  const w=document.getElementById('heroStampWall');
+  WALL_STAMPS.forEach((s,i)=>{
+    w.innerHTML+=`<div class="sw-stamp" style="--d:${5+Math.random()*4}s;--del:${i*.15}s">
+      <div class="sw-inner" style="background:${s.bg}"><span>${s.e}</span></div>
+      <div class="sw-label">${s.lbl}</div>
+    </div>`;
+  });
+}
+
+/* ── QUIZ GAME ──────────────────────────────── */
+const QUESTIONS=[
+  {q:'Which was the first stamp issued in independent India?',opts:['Mahatma Gandhi 1948','Taj Mahal 1949','Jai Hind 1947','Flag Hoisting 1950'],ans:2},
+  {q:'What is the world\'s first adhesive postage stamp called?',opts:['Red Penny','Penny Black','Blue Mauritius','Indian Head'],ans:1},
+  {q:'In which year did India Post issue the Chandrayaan-3 commemorative stamp?',opts:['2021','2022','2023','2024'],ans:2},
+  {q:'The "Inverted Jenny" stamp is famous because:',opts:['It has a spelling error','The airplane is printed upside down','It was never released','It has gold printing'],ans:1},
+  {q:'Which Indian philatelist festival is held annually in New Delhi?',opts:['StampEx','PhilaCon','Indipex','PostFest'],ans:2},
+];
+let qIdx=0, qDone=false, totalPts=1300;
+
+function loadQuestion(){
+  qDone=false;
+  const Q=QUESTIONS[qIdx];
+  document.getElementById('quizQNum').textContent=`QUESTION ${qIdx+1} OF ${QUESTIONS.length}`;
+  document.getElementById('quizQText').textContent=Q.q;
+  document.getElementById('quizNextBtn').style.display='none';
+  document.getElementById('quizResultMsg').classList.remove('show','ok','fail');
+  const o=document.getElementById('quizOpts');
+  o.innerHTML='';
+  Q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='quiz-opt-btn';
+    b.textContent=String.fromCharCode(65+i)+'. '+opt;
+    b.onclick=()=>answerQ(i,Q.ans,b);
+    o.appendChild(b);
+  });
+}
+
+function answerQ(sel,ans,btn){
+  if(qDone)return;
+  qDone=true;
+  document.querySelectorAll('.quiz-opt-btn').forEach(b=>b.disabled=true);
+  const msg=document.getElementById('quizResultMsg');
+  if(sel===ans){
+    btn.classList.add('correct');
+    msg.textContent='✅ Correct! +50 points earned!';
+    msg.classList.add('show','ok');
+    addPts(50);
+    document.getElementById('quizWins').textContent=parseInt(document.getElementById('quizWins').textContent)+1;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt-btn')[ans].classList.add('correct');
+    msg.textContent='❌ Wrong! Correct answer highlighted. Try tomorrow!';
+    msg.classList.add('show','fail');
+  }
+  document.getElementById('quizNextBtn').style.display='block';
+}
+
+function nextQuestion(){
+  qIdx=(qIdx+1)%QUESTIONS.length;
+  loadQuestion();
+}
+
+/* ── RUNNER GAME ────────────────────────────── */
+let runnerActive=false, runnerScore_n=0, runnerBest_n=0;
+let runnerRAF=null, runnerX=60, runnerY=0, runnerVY=0, runnerGround=0;
+let obstacles=[], stamps_r=[], runnerSpeed=3.5, frameCount=0, runnerCvs, runnerCtx;
+const GRAVITY=0.55, JUMP_V=-11, RUNNER_H=36, RUNNER_W=24;
+
+function initRunner(){
+  runnerCvs=document.getElementById('runnerCanvas');
+  runnerCtx=runnerCvs.getContext('2d');
+  runnerCvs.width=runnerCvs.offsetWidth||500;
+  runnerCvs.height=runnerCvs.offsetHeight||180;
+  runnerGround=runnerCvs.height*0.6-RUNNER_H;
+}
+
+function startRunner(){
+  if(!runnerCtx)initRunner();
+  runnerActive=true;
+  runnerScore_n=0;
+  runnerX=60; runnerY=runnerGround; runnerVY=0;
+  obstacles=[]; stamps_r=[]; frameCount=0; runnerSpeed=3.5;
+  document.getElementById('runnerOverlay').classList.add('hidden');
+  document.getElementById('runnerScore').textContent='0';
+  if(runnerRAF)cancelAnimationFrame(runnerRAF);
+  loopRunner();
+  document.addEventListener('keydown',onKey);
+}
+
+function onKey(e){if(e.code==='Space'||e.key===' '){e.preventDefault();jumpRunner();}}
+
+function jumpRunner(){
+  if(!runnerActive)return;
+  if(runnerY>=runnerGround-2){runnerVY=JUMP_V;}
+}
+
+function loopRunner(){
+  if(!runnerActive)return;
+  runnerRAF=requestAnimationFrame(loopRunner);
+  const c=runnerCtx,W=runnerCvs.width,H=runnerCvs.height;
+  const gY=H*0.6;
+
+  // Sky
+  const sky=c.createLinearGradient(0,0,0,gY);
+  sky.addColorStop(0,'#0a1628'); sky.addColorStop(1,'#1a3a6b');
+  c.fillStyle=sky; c.fillRect(0,0,W,gY);
+
+  // Ground
+  const gr=c.createLinearGradient(0,gY,0,H);
+  gr.addColorStop(0,'#6b3f0a'); gr.addColorStop(1,'#4a2c07');
+  c.fillStyle=gr; c.fillRect(0,gY,W,H-gY);
+
+  // Ground line
+  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(0,gY); c.lineTo(W,gY); c.stroke();
+
+  // Scrolling bg dots (stars)
+  c.fillStyle='rgba(255,255,255,.4)';
+  for(let i=0;i<8;i++){c.beginPath();c.arc((frameCount*.5+i*80)%W,10+i*5,1,0,Math.PI*2);c.fill();}
+
+  frameCount++;
+  runnerSpeed+=0.003;
+  runnerScore_n=Math.floor(frameCount/5);
+  document.getElementById('runnerScore').textContent=runnerScore_n;
+
+  // Spawn obstacles
+  if(frameCount%Math.floor(80/runnerSpeed*2.5)===0){
+    obstacles.push({x:W,w:18,h:24+Math.random()*20});
+  }
+  // Spawn stamps
+  if(frameCount%60===0){
+    stamps_r.push({x:W,y:gY-RUNNER_H-30-Math.random()*40,collected:false});
+  }
+
+  // Update & draw obstacles
+  obstacles=obstacles.filter(o=>o.x>-30);
+  obstacles.forEach(o=>{
+    o.x-=runnerSpeed;
+    c.fillStyle='#e11d48';
+    c.fillRect(o.x,gY-o.h,o.w,o.h);
+    // pillar
+    c.fillStyle='#be123c';
+    c.fillRect(o.x-2,gY-o.h-10,o.w+4,12);
+  });
+
+  // Update & draw collectible stamps
+  stamps_r=stamps_r.filter(s=>s.x>-20);
+  stamps_r.forEach(s=>{
+    s.x-=runnerSpeed;
+    if(!s.collected){
+      c.save();
+      c.font='18px serif';
+      c.fillText('📮',s.x,s.y);
+      c.restore();
+    }
+  });
+
+  // Physics
+  runnerVY+=GRAVITY;
+  runnerY+=runnerVY;
+  if(runnerY>=runnerGround){runnerY=runnerGround;runnerVY=0;}
+
+  // Draw runner
+  c.font='28px serif';
+  c.fillText('🏃',runnerX-10,gY-RUNNER_H+(runnerY-runnerGround));
+
+  // Score overlay
+  c.fillStyle='rgba(255,255,255,.7)';
+  c.font='bold 14px Outfit,sans-serif';
+  c.fillText(`SCORE: ${runnerScore_n}`,W-110,20);
+
+  // Collision — obstacles
+  const rx=runnerX-10,ry=gY-RUNNER_H+(runnerY-runnerGround);
+  for(const o of obstacles){
+    if(rx+RUNNER_W>o.x+3 && rx<o.x+o.w-3 && ry+RUNNER_H>gY-o.h+4){
+      endRunner(); return;
+    }
+  }
+
+  // Collect stamps
+  stamps_r.forEach(s=>{
+    if(!s.collected && Math.abs(rx-s.x)<24 && Math.abs(ry-s.y)<28){
+      s.collected=true;
+      addPts(1);
+      runnerScore_n+=5;
+    }
+  });
+}
+
+function endRunner(){
+  runnerActive=false;
+  cancelAnimationFrame(runnerRAF);
+  document.removeEventListener('keydown',onKey);
+  if(runnerScore_n>runnerBest_n){
+    runnerBest_n=runnerScore_n;
+    document.getElementById('runnerBest').textContent=runnerBest_n;
+    document.getElementById('runnerBestPts').textContent=runnerBest_n;
+  }
+  const ov=document.getElementById('runnerOverlay');
+  ov.innerHTML=`
+    <div style="font-size:28px">💥</div>
+    <div style="font-weight:700;font-size:16px">Game Over!</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.7)">Score: ${runnerScore_n} · Best: ${runnerBest_n}</div>
+    <button class="runner-start-btn" onclick="startRunner()">▶ Play Again</button>
+  `;
+  ov.classList.remove('hidden');
+  showToast(`🏃 Run ended! Score: ${runnerScore_n} pts`);
+}
+
+/* ── POINTS ─────────────────────────────────── */
+function addPts(n){
+  totalPts+=n;
+  const d=document.getElementById('totalPts');
+  d.textContent=totalPts.toLocaleString('en-IN');
+  document.getElementById('myRankPts').textContent=totalPts.toLocaleString('en-IN');
+  const pct=Math.min(99,(totalPts-1000)/750*100);
+  document.getElementById('lvlFill').style.width=pct+'%';
+}
+
+/* ── TRACKING ───────────────────────────────── */
+function doTrack(){
+  const v=document.getElementById('trackInput').value.trim();
+  if(!v){showToast('⚠️ Enter a valid Order ID');return;}
+  showToast('🔍 Looking up your order…');
+  setTimeout(()=>{
+    document.getElementById('trackResult').classList.add('show');
+    showToast('✅ Order found! Check details below.');
+  },1200);
+}
+
+/* ── PAYMENT ────────────────────────────────── */
+let activePayPane='upi';
+function openPayment(){document.getElementById('payModal').classList.add('open')}
+function closePayment(){document.getElementById('payModal').classList.remove('open')}
+function setPayTab(el,pane){
+  document.querySelectorAll('.pay-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['upi','card','net','wallet'].forEach(p=>{
+    const el2=document.getElementById('payPane-'+p);
+    if(el2)el2.style.display=p===pane?'block':'none';
+  });
+  activePayPane=pane;
+}
+function selectUpi(el){
+  document.querySelectorAll('.upi-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function processPayment(){
+  closePayment();
+  showToast('✅ Payment ₹950 successful! +100 points earned!');
+  addPts(100);
+}
+
+/* ── CAMERA ─────────────────────────────────── */
+function openCamera(){document.getElementById('camModal').classList.add('open')}
+function closeCamera(){
+  document.getElementById('camModal').classList.remove('open');
+  document.getElementById('aiIdResult').classList.remove('show');
+}
+function simulateScan(){
+  showToast('🤖 AI scanning stamp…');
+  setTimeout(()=>document.getElementById('aiIdResult').classList.add('show'),1400);
+}
+
+/* ── CHATBOT ────────────────────────────────── */
+const BOT={
+  'track':'Your order #SC-2024-8821 is in transit at Bhopal Hub, expected tomorrow! 📦 Track ID: SC-2024-8821',
+  'rare':'We have 47 rare stamps! Top: 1947 British India ₹1,200, Penny Black 1840 ₹2,500, Inverted Jenny (live auction!). 🏷️',
+  'bid':'To bid: go to Live Auctions → click BID NOW → confirm amount. You earn 50 pts per bid! 🔨',
+  'payment':'We support UPI (GPay, PhonePe, Paytm, BHIM), Debit/Credit Card, Net Banking (SBI, HDFC, ICICI), and Wallet. All secured by Razorpay. 💳',
+  'quiz':'Play the Daily Stamp Quiz — 5 questions, earn 50 pts per correct answer! Go to Games section. 🎯',
+  'game':'We have 2 games: Daily Stamp Quiz (for adults) and Stamp Runner — infinite runner where you collect stamps! 🏃',
+  'contact':'Call us: 📞 +91 86028 26567 · Email: support@stampcollector.in · We reply within 2 hours!',
+  'support':'Call us: 📞 +91 86028 26567 · Email: support@stampcollector.in · We reply within 2 hours!',
+  'default':'Great question! I can help with stamps, orders, auctions, payments, games and more. What would you like to know? 😊',
+};
+
+function toggleChat(){document.getElementById('chatPanel').classList.toggle('open')}
+function sendQ(msg){addMsg(msg,'user');setTimeout(()=>{const k=Object.keys(BOT).find(k=>msg.toLowerCase().includes(k))||'default';addMsg(BOT[k],'bot')},700)}
+function sendChat(){
+  const inp=document.getElementById('chatInp');
+  const msg=inp.value.trim(); if(!msg)return; inp.value='';
+  addMsg(msg,'user');
+  setTimeout(()=>{const k=Object.keys(BOT).find(k=>msg.toLowerCase().includes(k))||'default';addMsg(BOT[k],'bot')},700);
+}
+function addMsg(txt,type){
+  const m=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className=`c-msg ${type}`;d.textContent=txt;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+/* ── TOAST ──────────────────────────────────── */
+let toastTO=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTO);
+  toastTO=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ── HELPERS ────────────────────────────────── */
+function addCart(n){showToast(`🛒 "${n}" added to cart! +10 pts`);addPts(10)}
+
+/* ── INIT ───────────────────────────────────── */
+buildHeroWall();
+buildStamps();
+buildAuctions();
+buildUpdates();
+loadQuestion();
+initRunner();
+</script>
+</body>
+</html>
