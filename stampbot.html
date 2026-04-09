@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StampBot — AI Philately Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --saffron:#FF9933;--green:#138808;--navy:#000080;--navy-light:#1a1a99;
+    --cream:#FFF8F0;--white:#FFFFFF;--gray-100:#F4F4F6;--gray-200:#E8E8EC;
+    --gray-400:#9898A8;--gray-700:#444455;
+    --shadow:0 4px 24px rgba(0,0,80,0.10);
+    --font-display:'Baloo 2',cursive;--font-body:'Poppins',sans-serif;
+    --radius:16px;--radius-sm:10px;
+  }
+  body{font-family:var(--font-body);background:var(--cream);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem 2rem;}
+  .header{text-align:center;margin-bottom:1.2rem;width:100%;max-width:680px;}
+  .header-top{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;}
+  .bot-avatar{width:44px;height:44px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:22px;}
+  .header h1{font-family:var(--font-display);font-size:1.7rem;font-weight:800;color:var(--navy);}
+  .header h1 span{color:var(--saffron);}
+  .header p{font-size:0.82rem;color:var(--gray-400);}
+  .tricolor{height:3px;width:120px;margin:.6rem auto 0;border-radius:4px;background:linear-gradient(to right,var(--saffron) 33%,#fff 33% 66%,var(--green) 66%);border:1px solid #ddd;}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:5px;}
+  .setup-card{width:100%;max-width:680px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--gray-200);padding:1.5rem;margin-bottom:1rem;}
+  .setup-card h3{font-family:var(--font-display);font-size:1rem;color:var(--navy);font-weight:800;margin-bottom:6px;}
+  .setup-card p{font-size:0.82rem;color:var(--gray-400);margin-bottom:10px;line-height:1.5;}
+  .key-row{display:flex;gap:8px;}
+  .key-row input{flex:1;padding:9px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-size:0.82rem;font-family:var(--font-body);color:var(--gray-700);outline:none;}
+  .key-row input:focus{border-color:var(--navy);}
+  .key-btn{padding:9px 16px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.82rem;font-weight:600;cursor:pointer;}
+  .key-btn:hover{background:var(--navy-light);}
+  .key-note{font-size:0.75rem;color:var(--gray-400);margin-top:6px;}
+  #keyStatus{font-size:0.78rem;margin-top:6px;font-weight:500;}
+  .ok{color:#16a34a;}.err{color:#dc2626;}
+  .chat-window{width:100%;max-width:680px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--gray-200);display:flex;flex-direction:column;overflow:hidden;}
+  .chat-body{height:460px;overflow-y:auto;padding:1.2rem 1rem;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+  .chat-body::-webkit-scrollbar{width:4px;}
+  .chat-body::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:4px;}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:88%;}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse;}
+  .msg.bot{align-self:flex-start;}
+  .msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .msg.bot .msg-avatar{background:var(--navy);color:#fff;}
+  .msg.user .msg-avatar{background:var(--saffron);color:#fff;font-size:11px;font-weight:600;}
+  .bubble{padding:10px 14px;border-radius:var(--radius-sm);font-size:0.88rem;line-height:1.6;max-width:100%;}
+  .msg.bot .bubble{background:var(--gray-100);color:var(--gray-700);border-bottom-left-radius:3px;}
+  .msg.user .bubble{background:var(--navy);color:#fff;border-bottom-right-radius:3px;}
+  .bubble strong{color:var(--navy);}
+  .msg.user .bubble strong{color:#fff;}
+  .typing-dots{display:flex;gap:4px;align-items:center;padding:4px 0;}
+  .typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--gray-400);animation:bounce 1.2s infinite;}
+  .typing-dots span:nth-child(2){animation-delay:.2s;}
+  .typing-dots span:nth-child(3){animation-delay:.4s;}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+  .chips{padding:8px 1rem 0;display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{background:var(--gray-100);border:1px solid var(--gray-200);border-radius:20px;padding:5px 12px;font-size:0.78rem;font-family:var(--font-body);color:var(--navy);cursor:pointer;transition:background .15s;white-space:nowrap;}
+  .chip:hover{background:#e8eaf6;border-color:#b3b8e8;}
+  .chat-input-row{display:flex;gap:8px;padding:10px 1rem 1rem;border-top:1px solid var(--gray-200);}
+  .chat-input-row input{flex:1;padding:10px 14px;border:1px solid var(--gray-200);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.88rem;color:var(--gray-700);background:var(--gray-100);outline:none;transition:border-color .15s;}
+  .chat-input-row input:focus{border-color:var(--navy);background:#fff;}
+  .chat-input-row input::placeholder{color:var(--gray-400);}
+  .send-btn{width:42px;height:42px;border-radius:var(--radius-sm);background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s;}
+  .send-btn:hover{background:var(--navy-light);}
+  .send-btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .send-btn:disabled{background:var(--gray-200);cursor:not-allowed;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="bot-avatar">📮</div>
+    <h1>Stamp<span>Bot</span></h1>
+  </div>
+  <p><span class="status-dot"></span>Online · Powered by Gemini AI · Philately Expert</p>
+  <div class="tricolor"></div>
+</div>
+
+<div class="setup-card" id="setupCard">
+  <h3>🔑 Enter your Gemini API Key</h3>
+  <p>Paste your Google Gemini API key below. It's 100% free and stays only in your browser — never sent anywhere except Google.</p>
+  <div class="key-row">
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy..."/>
+    <button class="key-btn" onclick="saveKey()">Connect</button>
+  </div>
+  <p class="key-note">Get free key at aistudio.google.com → API Keys → Create API key</p>
+  <div id="keyStatus"></div>
+</div>
+
+<div class="chat-window">
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">
+      <div class="msg-avatar">📮</div>
+      <div class="bubble">
+        Namaste! 🙏 I'm <strong>StampBot</strong>, your AI philately expert.<br/><br/>
+        Ask me anything about stamps — Indian issues, world stamps, rare finds, preservation tips, current values, auction advice and much more!
+      </div>
+    </div>
+  </div>
+  <div class="chips" id="chipsRow">
+    <button class="chip" onclick="sendChip('What is the most valuable Indian stamp?')">Most valuable Indian stamp?</button>
+    <button class="chip" onclick="sendChip('How do I preserve old stamps?')">How to preserve stamps?</button>
+    <button class="chip" onclick="sendChip('Tell me about the 1948 Gandhi stamp')">1948 Gandhi stamp</button>
+    <button class="chip" onclick="sendChip('Tips for beginner stamp collectors')">Beginner tips</button>
+    <button class="chip" onclick="sendChip('What is the Penny Black stamp?')">Penny Black</button>
+    <button class="chip" onclick="sendChip('How to identify a rare stamp?')">Identify rare stamps</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="msgInput" placeholder="Ask about any stamp, value, collection..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+    <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const SYSTEM = `You are StampBot, an expert AI philately assistant for StampCollector — India's #1 stamp collecting platform.
+
+Your expertise covers:
+- Indian stamps: pre-1947 British India, post-independence commemorative and definitive series, error stamps
+- World stamps from all countries and eras
+- Stamp valuation, rarity and grading (mint, used, FDC, OG gum intact)
+- Philatelic terms: perforation, watermark, overprint, se-tenant, souvenir sheet, first day cover
+- Famous stamps: 1948 Gandhi series, Penny Black, Inverted Jenny, Treskilling Yellow
+- Buying, selling, bidding at auctions — tips and strategies
+- Stamp preservation, humidity control, album care, storage best practices
+- Authentication and identifying fake stamps
+- Indian Post history and new commemorative releases
+- Tips for beginners and advanced collectors
+
+Personality:
+- Warm, friendly and enthusiastic about philately
+- Use simple language, explain technical terms when used
+- Occasionally use "Namaste", "wah!", "bahut achha" to feel Indian and friendly
+- Keep answers concise: 3-6 sentences
+- If asked something outside philately, say: "That is outside my stamp expertise — but ask me anything about stamps!"
+- Respond in the same language the user writes in (Hindi or English)`;
+
+let API_KEY = localStorage.getItem('stampbot_gemini_key') || '';
+let history = [];
+let busy = false;
+
+window.onload = () => {
+  if (API_KEY) document.getElementById('setupCard').style.display = 'none';
+};
+
+function saveKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const status = document.getElementById('keyStatus');
+  if (!key.startsWith('AIza')) {
+    status.innerHTML = '<span class="err">❌ Invalid key — should start with AIza...</span>';
+    return;
+  }
+  API_KEY = key;
+  localStorage.setItem('stampbot_gemini_key', key);
+  status.innerHTML = '<span class="ok">✅ Connected! StampBot is ready.</span>';
+  setTimeout(() => {
+    document.getElementById('setupCard').style.display = 'none';
+    addBot("Namaste! 🙏 API key connected successfully! I am your personal philately expert. Ask me anything about stamps — Indian, world, rare, values, preservation — everything!");
+  }, 700);
+}
+
+function addUser(text) {
+  document.getElementById('chatBody').innerHTML += `<div class="msg user"><div class="msg-avatar">YOU</div><div class="bubble">${esc(text)}</div></div>`;
+  scroll();
+}
+
+function addBot(text) {
+  document.getElementById('chatBody').innerHTML += `<div class="msg bot"><div class="msg-avatar">📮</div><div class="bubble">${fmt(text)}</div></div>`;
+  scroll();
+}
+
+function showTyping() {
+  document.getElementById('chatBody').innerHTML += `<div class="msg bot" id="typing"><div class="msg-avatar">📮</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  scroll();
+}
+
+function removeTyping() { const t=document.getElementById('typing'); if(t)t.remove(); }
+function scroll() { const b=document.getElementById('chatBody'); b.scrollTop=b.scrollHeight; }
+function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(t) { return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>'); }
+
+async function sendMsg() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || busy) return;
+  if (!API_KEY) { addBot("Please enter your Gemini API key first! 🔑"); return; }
+
+  input.value = '';
+  document.getElementById('chipsRow').style.display = 'none';
+  addUser(text);
+  history.push({ role: 'user', parts: [{ text }] });
+
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM }] },
+          contents: history
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) {
+      removeTyping();
+      addBot('⚠️ Error: ' + data.error.message + ' — Please check your API key.');
+    } else {
+      const reply = data.candidates[0].content.parts[0].text;
+      history.push({ role: 'model', parts: [{ text: reply }] });
+      removeTyping();
+      addBot(reply);
+    }
+  } catch(e) {
+    removeTyping();
+    addBot("⚠️ Connection error. Please check your internet and try again.");
+  }
+
+  busy = false;
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+function sendChip(text) {
+  document.getElementById('msgInput').value = text;
+  sendMsg();
+}
+</script>
+</body>
+</html>
