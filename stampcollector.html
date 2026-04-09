@@ -1395,16 +1395,7 @@ footer{
         <div class="runner-score"><span id="runnerScore">0</span> <small>pts</small></div>
         <div class="runner-hi">🏆 Best: <span id="runnerBest">0</span></div>
       </div>
-      <div class="runner-canvas-wrap">
-        <canvas id="runnerCanvas"></canvas>
-        <div class="runner-overlay" id="runnerOverlay">
-          <div style="font-size:32px">🏃‍♂️</div>
-          <div style="font-weight:700;font-size:16px">Stamp Runner!</div>
-          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:4px">Collect stamps, avoid obstacles</div>
-          <button class="runner-start-btn" onclick="startRunner()">▶ Start Game</button>
-        </div>
-      </div>
-      <button class="runner-jump-btn" id="jumpBtn" onclick="jumpRunner()">⬆ JUMP (Space / Tap)</button>
+      <iframe src="stamp-runner-game.html" width="100%" height="640" style="border:none; border-radius:16px; display:block;"></iframe>
     </div>
 
     <!-- POINTS + LEADERBOARD (spans full width or separate) -->
